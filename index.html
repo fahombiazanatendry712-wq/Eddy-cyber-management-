@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b72">
+<title>EDDY CYBER MANAGEMENT V2.0</title>
+<style>
+:root{--blue:#123b72;--blue2:#1e5aa0;--gold:#e6b84a;--bg:#f3f6fb;--ink:#182438}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,var(--blue),var(--blue2));color:white;padding:22px 16px;text-align:center}
+.logo{width:76px;height:76px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;margin:0 auto 10px;background:#fff;color:var(--blue);font-size:36px}
+h1{font-size:21px;margin:6px 0}header p{margin:5px 0;font-size:13px}
+main{max-width:900px;margin:18px auto;padding:0 14px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:14px}
+button,.btn{border:0;border-radius:9px;padding:11px 14px;background:var(--blue2);color:white;font-weight:600;cursor:pointer}
+button.secondary{background:#e4ebf5;color:var(--blue)}button.danger{background:#a83232}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.card{background:white;border-radius:13px;padding:16px;box-shadow:0 2px 10px #17365d12}
+.tile{min-height:110px;text-align:left;color:var(--ink);background:white;border:1px solid #dce5f1}
+.tile b{display:block;font-size:15px;margin:8px 0 4px}.tile span{font-size:26px}
+.panel{margin-top:16px}.panel h2{font-size:19px;color:var(--blue)}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd6e5;border-radius:8px;margin:6px 0 10px;font-size:15px}
+label{font-size:13px;font-weight:600}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+table{width:100%;border-collapse:collapse;background:white;font-size:13px}td,th{padding:9px;border-bottom:1px solid #e4eaf2;text-align:left}
+small,.muted{color:#66758a}.hidden{display:none}.stat{font-size:24px;font-weight:bold;color:var(--blue)}
+footer{text-align:center;padding:25px;color:#738096;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-label="Colombe">🕊️</div>
+  <h1>EDDY CYBER MANAGEMENT</h1>
+  <p>Version 2.0 · Votre cyber café, votre gestion !</p>
+  <p>Système de gestion cyber café / Rafitra fitantanana cyber café</p>
+</header>
+<main>
+  <div class="toolbar">
+    <div><b id="welcome">Tableau de bord</b><div class="muted" id="today"></div></div>
+    <div class="actions">
+      <button class="secondary" id="langBtn" onclick="toggleLang()">Malagasy</button>
+      <button class="secondary" onclick="backup()">Sauvegarder</button>
+      <button class="secondary" onclick="document.getElementById('restoreFile').click()">Importer</button>
+      <input id="restoreFile" class="hidden" type="file" accept="application/json" onchange="restore(event)">
+    </div>
+  </div>
+  <section id="dashboard" class="grid">
+    <button class="card tile" onclick="openSection('employees')"><span>👥</span><b id="mEmployees">Gestion des employés</b><small id="nEmployees">0 employé(s)</small></button>
+    <button class="card tile" onclick="openSection('hours')"><span>🕒</span><b id="mHours">Suivi des horaires</b><small id="nHours">Pointage</small></button>
+    <button class="card tile" onclick="openSection('computers')"><span>💻</span><b id="mComputers">Ordinateurs</b><small>PC 1 · PC 2</small></button>
+    <button class="card tile" onclick="openSection('printing')"><span>🖨️</span><b id="mPrinting">Impressions</b><small>Gestion des impressions</small></button>
+    <button class="card tile" onclick="openSection('copies')"><span>📄</span><b id="mCopies">Photocopies</b><small>Gestion des photocopies</small></button>
+    <button class="card tile" onclick="openSection('sales')"><span>🛒</span><b id="mSales">Ventes</b><small>Enregistrer une vente</small></button>
+    <button class="card tile" onclick="openSection('reports')"><span>📊</span><b id="mReports">Rapports journaliers</b><small>Résumé des opérations</small></button>
+  </section>
+  <section id="workspace" class="card panel hidden">
+    <div class="toolbar"><h2 id="sectionTitle"></h2><button class="secondary" onclick="home()">← <span id="backText">Retour</span></button></div>
+    <div id="sectionBody"></div>
+  </section>
+  <section class="card panel">
+    <h2 id="securityTitle">Accès administrateur</h2>
+    <p class="muted" id="securityText">Code initial : 1234. Changez-le et gardez-le en sécurité.</p>
+    <div class="actions"><input id="newPin" type="password" inputmode="numeric" placeholder="Nouveau code PIN" style="max-width:220px"><button onclick="changePin()" id="changePinBtn">Changer le PIN</button></div>
+  </section>
+  <p class="muted">Données enregistrées sur cet appareil uniquement. Faites régulièrement une sauvegarde JSON. La synchronisation Internet avec les ordinateurs n'est pas encore activée.</p>
+</main>
+<footer>EDDY CYBER MANAGEMENT V2.0 · Application web locale</footer>
+<script>
+const $=id=>document.getElementById(id);
+let lang=localStorage.getItem('ecm_lang')||'fr';
+let data=JSON.parse(localStorage.getItem('ecm_data')||'{"employees":[],"hours":[],"computers":[{"name":"Ordinateur 1","status":"Disponible"},{"name":"Ordinateur 2","status":"Disponible"}],"printing":[],"copies":[],"sales":[]}');
+let pin=localStorage.getItem('ecm_pin')||'1234';
+const words={
+fr:{dashboard:'Tableau de bord',employees:'Gestion des employés',hours:'Suivi des horaires',computers:'Ordinateurs',printing:'Impressions',copies:'Photocopies',sales:'Ventes',reports:'Rapports journaliers',back:'Retour',name:'Nom',role:'Fonction',date:'Date',amount:'Montant (Ar)',description:'Description',add:'Ajouter',save:'Enregistrer',status:'État',available:'Disponible',busy:'Occupé',employee:'Employé',start:'Heure début',end:'Heure fin',empty:'Aucune donnée enregistrée.',security:'Accès administrateur',securityText:'Code initial : 1234. Changez-le et gardez-le en sécurité.',change:'Changer le PIN',newPin:'Nouveau code PIN',total:'Total du jour',count:'Nombre d’opérations',dashboardTitle:'Tableau de bord'},
+mg:{dashboard:'Tabilao fitantanana',employees:'Fitantanana mpiasa',hours:'Fanaraha-maso ora',computers:'Solosaina',printing:'Fanontana',copies:'Photocopie',sales:'Varotra',reports:'Tatitra isan’andro',back:'Hiverina',name:'Anarana',role:'Asa',date:'Daty',amount:'Vola (Ar)',description:'Fanazavana',add:'Ampiditra',save:'Tehirizo',status:'Toe-javatra',available:'Malalaka',busy:'Ampiasaina',employee:'Mpiasa',start:'Ora fanombohana',end:'Ora fiafarana',empty:'Tsy mbola misy angona.',security:'Fidirana administrateur',securityText:'Kaody voalohany: 1234. Ovay ary tehirizo tsara.',change:'Hanova PIN',newPin:'Kaody PIN vaovao',total:'Fitambaran’ny vola androany',count:'Isan’ny asa',dashboardTitle:'Tabilao fitantanana'}
+};
+function t(k){return words[lang][k]||words.fr[k]||k}
+function persist(){localStorage.setItem('ecm_data',JSON.stringify(data))}
+function toggleLang(){lang=lang==='fr'?'mg':'fr';localStorage.setItem('ecm_lang',lang);$('langBtn').textContent=lang==='fr'?'Malagasy':'Français';home();updateLabels()}
+function updateLabels(){ $('welcome').textContent=t('dashboard');$('mEmployees').textContent=t('employees');$('mHours').textContent=t('hours');$('mComputers').textContent=t('computers');$('mPrinting').textContent=t('printing');$('mCopies').textContent=t('copies');$('mSales').textContent=t('sales');$('mReports').textContent=t('reports');$('securityTitle').textContent=t('security');$('securityText').textContent=t('securityText');$('changePinBtn').textContent=t('change');$('newPin').placeholder=t('newPin');$('backText').textContent=t('back');$('nEmployees').textContent=data.employees.length+' employé(s)'}
+function home(){$('dashboard').classList.remove('hidden');$('workspace').classList.add('hidden');$('welcome').textContent=t('dashboard')}
+function openSection(key){$('dashboard').classList.add('hidden');$('workspace').classList.remove('hidden');$('sectionTitle').textContent=t(key);let body='';
+if(key==='employees') body=`<form id="entryForm"><div><label>${t('name')}</label><input name="name" required></div><div><label>${t('role')}</label><input name="role"></div><div class="actions"><button>${t('add')}</button></div></form>${table(data.employees,['name','role'])}`;
+if(key==='hours') body=`<form id="entryForm"><div><label>${t('employee')}</label><input name="name" required></div><div><label>${t('date')}</label><input name="date" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div><label>${t('start')}</label><input name="start" type="time"></div><div><label>${t('end')}</label><input name="end" type="time"></div><div class="actions"><button>${t('save')}</button></div></form>${table(data.hours,['name','date','start','end'])}`;
+if(key==='computers') body=data.computers.map((c,i)=>`<div class="card"><b>${c.name}</b><p>${t('status')}: <b>${c.status}</b></p><button onclick="computerStatus(${i})">${c.status==='Disponible'?'Marquer occupé':'Marquer disponible'}</button></div>`).join('');
+if(['printing','copies','sales'].includes(key)) body=`<form id="entryForm"><div><label>${t('description')}</label><input name="description" required></div><div><label>${t('amount')}</label><input name="amount" type="number" min="0" required></div><div><label>${t('date')}</label><input name="date" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div class="actions"><button>${t('add')}</button></div></form>${table(data[key],['description','amount','date'])}`;
+if(key==='reports'){let total=[...data.printing,...data.copies,...data.sales].filter(x=>x.date===new Date().toISOString().slice(0,10)).reduce((s,x)=>s+Number(x.amount||0),0);body=`<div class="stat">${total.toLocaleString()} Ar</div><p>${t('total')}</p><p>${data.hours.length} · ${t('count')}</p>`}
+$('sectionBody').innerHTML=body;
+let form=$('entryForm');if(form)form.onsubmit=e=>{e.preventDefault();let obj=Object.fromEntries(new FormData(form));data[key].push(obj);persist();openSection(key);updateLabels()};
+}
+function table(rows,cols){if(!rows.length)return `<p class="muted">${t('empty')}</p>`;return `<table><thead><tr>${cols.map(c=>`<th>${t(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${escapeHtml(r[c]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function computerStatus(i){data.computers[i].status=data.computers[i].status==='Disponible'?'Occupé':'Disponible';persist();openSection('computers')}
+function changePin(){let v=$('newPin').value;if(!/^\d{4,8}$/.test(v)){alert('PIN: 4 à 8 chiffres');return}pin=v;localStorage.setItem('ecm_pin',pin);$('newPin').value='';alert('PIN modifié')}
+function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='eddy-cyber-sauvegarde.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);persist();updateLabels();alert('Importation réussie')}catch{alert('Fichier invalide')}};r.readAsText(f)}
+$('today').textContent=new Date().toLocaleDateString();
+$('langBtn').textContent=lang==='fr'?'Malagasy':'Français';updateLabels();home();
+</script>
+</body></html>
